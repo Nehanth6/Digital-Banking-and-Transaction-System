@@ -1,0 +1,1139 @@
+{
+  "info": {
+    "name": "NexaBank simulation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Use a private environment. Run Initialize CSRF first. Keep cookies enabled. Set code to the part after # in the latest sandbox link."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "email",
+      "value": "demo@example.test"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "code",
+      "value": ""
+    },
+    {
+      "key": "newPassword",
+      "value": ""
+    },
+    {
+      "key": "submissionId",
+      "value": ""
+    },
+    {
+      "key": "accountId",
+      "value": ""
+    },
+    {
+      "key": "account",
+      "value": "100000000001"
+    },
+    {
+      "key": "destination",
+      "value": "100000000002"
+    },
+    {
+      "key": "beneficiaryId",
+      "value": ""
+    },
+    {
+      "key": "ticketId",
+      "value": ""
+    },
+    {
+      "key": "alertId",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "original",
+      "value": ""
+    },
+    {
+      "key": "key",
+      "value": "{{$guid}}"
+    }
+  ],
+  "item": [
+    {
+      "name": "Initialize CSRF",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/auth/csrf",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) pm.environment.set(\"csrf\", pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register a customer",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/register",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(202));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verify email",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/verify-email",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{code}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resend verification",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/resend-verification",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(202));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sign in",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) pm.environment.set(\"accessToken\", pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Current user",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/auth/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer identity",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/customer/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Employee identity",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/employee/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Administrator identity",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/admin/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rotate refresh cookie",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/refresh",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) pm.environment.set(\"accessToken\", pm.response.json().accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Revoke session",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/logout",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(204));",
+              "pm.environment.unset(\"accessToken\");"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Request password reset",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/forgot-password",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(202));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reset password",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/auth/reset-password",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{code}}\",\n  \"password\": \"{{newPassword}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", () => pm.response.to.have.status(204));",
+              "pm.environment.unset(\"accessToken\");"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer dashboard",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/customer/accounts",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Submit profile",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/customer/profile",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\": \"Example Customer\", \"phone\": \"1234567890\", \"birthDate\": \"1990-01-01\", \"address\": \"Example Street\"}"
+        }
+      }
+    },
+    {
+      "name": "Request account",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/customer/accounts",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"type\": \"SAVINGS\"}"
+        }
+      }
+    },
+    {
+      "name": "Review queue",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/employee/reviews",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Review profile",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/employee/profiles/{{submissionId}}/review",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"approve\": true}"
+        }
+      }
+    },
+    {
+      "name": "Review account",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/employee/accounts/{{accountId}}/review",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"approve\": true}"
+        }
+      }
+    },
+    {
+      "name": "Admin dashboard",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/admin/accounts",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Change account status",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/admin/accounts/{{accountId}}/status",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"SUSPENDED\", \"version\": 1}"
+        }
+      }
+    },
+    {
+      "name": "customer banking overview",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/customer/banking",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "customer ticket reply",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/customer/tickets/{{ticketId}}/reply",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"message\": \"Example reply\"}"
+        }
+      }
+    },
+    {
+      "name": "employee banking overview",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/employee/banking",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "employee ticket reply",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/employee/tickets/{{ticketId}}/reply",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"message\": \"Example reply\"}"
+        }
+      }
+    },
+    {
+      "name": "employee close ticket",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/employee/tickets/{{ticketId}}/close",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "employee resolve alert",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/employee/alerts/{{alertId}}/resolve",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "employee escalate alert",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/employee/alerts/{{alertId}}/escalate",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "admin banking overview",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/admin/banking",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "admin ticket reply",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/admin/tickets/{{ticketId}}/reply",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"message\": \"Example reply\"}"
+        }
+      }
+    },
+    {
+      "name": "admin close ticket",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/admin/tickets/{{ticketId}}/close",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "admin resolve alert",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/admin/alerts/{{alertId}}/resolve",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "admin escalate alert",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/admin/alerts/{{alertId}}/escalate",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Transfer funds",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/customer/transfers",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"key\": \"{{key}}\", \"account\": \"{{account}}\", \"amount\": \"100.00\", \"destination\": \"{{destination}}\"}"
+        }
+      }
+    },
+    {
+      "name": "Request beneficiary",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/customer/beneficiaries",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"number\": \"{{destination}}\", \"nickname\": \"Friend\"}"
+        }
+      }
+    },
+    {
+      "name": "Remove beneficiary",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/customer/beneficiaries/{{beneficiaryId}}/remove",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Read all notifications",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/customer/read",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Open support ticket",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/customer/tickets",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"subject\": \"Simulation help\", \"message\": \"Please review my example.\"}"
+        }
+      }
+    },
+    {
+      "name": "approve beneficiary",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/employee/beneficiaries/{{beneficiaryId}}/approve",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "reject beneficiary",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/employee/beneficiaries/{{beneficiaryId}}/reject",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Simulated deposits",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/employee/deposits",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"key\": \"{{key}}\", \"account\": \"{{account}}\", \"amount\": \"100.00\"}"
+        }
+      }
+    },
+    {
+      "name": "Simulated withdrawals",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/employee/withdrawals",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"key\": \"{{key}}\", \"account\": \"{{account}}\", \"amount\": \"100.00\"}"
+        }
+      }
+    },
+    {
+      "name": "Reverse a transaction",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/admin/reversals",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"key\": \"{{key}}\", \"original\": \"{{original}}\"}"
+        }
+      }
+    },
+    {
+      "name": "Update limits",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/admin/limits",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"per_transaction\": \"100000.00\", \"daily_transfer\": \"200000.00\", \"daily_withdrawal\": \"50000.00\", \"daily_count\": 20}"
+        }
+      }
+    },
+    {
+      "name": "User action · suspend",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/admin/users/{{userId}}/suspend",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "User action · activate",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/admin/users/{{userId}}/activate",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "User action · customer",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/admin/users/{{userId}}/customer",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "User action · employee",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/admin/users/{{userId}}/employee",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "User action · admin",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/admin/users/{{userId}}/admin",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ]
+      }
+    }
+  ]
+}

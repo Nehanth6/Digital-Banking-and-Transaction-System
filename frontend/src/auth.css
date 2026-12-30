@@ -1,0 +1,54 @@
+.access {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 46% 54%;
+  background: white;
+  color: #10294a;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+.brand-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(30px, 4.2vw, 78px) clamp(38px, 5.6vw, 110px);
+  background: radial-gradient(ellipse at 65% 79%, #10445b, transparent 62%), #0b2340;
+  color: white;
+}
+.brand, .status-link, .back a, .primary { display: inline-flex; align-items: center; gap: 10px; }
+.brand { font-size: 27px; font-weight: 700; letter-spacing: -1px; width: fit-content; }
+.brand svg, .status-link svg { color: #65ebc7; }
+.status-link { color: #d2e2ec; width: fit-content; font-size: 14px; }
+.pitch { margin: 54px 0 16px; }
+.eyebrow { text-transform: uppercase; font-size: 12px; font-weight: 650; letter-spacing: .15em; color: #78dec8; }
+.pitch h2 { margin: 17px 0 24px; font-size: clamp(32px, 3.25vw, 64px); line-height: 1.14; font-weight: 600; letter-spacing: -.045em; }
+.pitch span { color: #73ebc8; }
+.bank-art { width: 110%; margin-left: -5%; max-height: 39vh; }
+.auth-surface { display: grid; place-items: center; padding: 48px 7%; }
+.auth-content { width: min(100%, 416px); min-width: 0; }
+.auth-content h1 { font-size: clamp(32px, 3.1vw, 44px); letter-spacing: -.045em; font-weight: 700; line-height: 1.15; }
+.auth-content p { margin: 12px 0 32px; color: #56677d; overflow-wrap: anywhere; }
+.auth-content a { color: #03785e; font-weight: 600; }
+.access a:hover { text-decoration: underline; }
+.field { margin: 0 0 22px; }
+.field-title, .back { display: flex; gap: 10px; justify-content: space-between; flex-wrap: wrap; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.field-box { display: flex; gap: 12px; align-items: center; border: 1px solid #c9d3de; border-radius: 10px; padding: 0 15px; color: #66798d; }
+.field-box:focus-within { border-color: #007a64; box-shadow: 0 0 0 3px #e0f9ef; }
+.field-box input { flex: 1; min-width: 0; color: #10294a; padding: 15px 0; outline: none; }
+.field-box input::placeholder { color: #708095; }
+.field-box button { padding: 10px 0; cursor: pointer; }
+.strength { font-size: 14px; color: #526579; margin: -8px 0 16px; }
+.strength div span { height: 4px; flex: 1; border-radius: 5px; }
+.primary { margin-top: 7px; width: 100%; justify-content: center; color: white; padding: 16px; font-size: 16px; background: #007d62; font-weight: 600; border-radius: 10px; cursor: pointer; }
+.primary:hover { background: #00644e; }
+.primary:disabled { opacity: .65; cursor: wait; }
+.join, .back { margin-top: 32px; padding-top: 25px; border-top: 1px solid #e3e9ef; text-align: center; color: #526579; font-size: 15px; }
+.resend { margin-top: 16px; font-size: 14px; text-align: center; }
+.auth-content [role="alert"], .auth-content p[role="status"] { padding: 12px; border-radius: 8px; background: #fff2f1; color: #972a26; font-size: 14px; margin: 12px 0; }
+@media (max-width: 800px) {
+  .access { display: block; }
+  .brand-panel { flex-direction: row; align-items: center; padding: 24px 6%; }
+  .brand { font-size: 22px; }
+  .pitch { display: none; }
+  .auth-surface { padding: 54px 6%; }
+  .status-link { gap: 5px; font-size: 13px; }
+}

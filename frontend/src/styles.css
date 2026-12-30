@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@import "./auth.css";
+
+body {
+  background: #f5f8fc;
+  color: #10294a;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid #059669;
+  outline-offset: 4px;
+}

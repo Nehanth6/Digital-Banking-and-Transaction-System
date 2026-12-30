@@ -1,0 +1,39 @@
+name: nexabank
+x-database: &database
+  POSTGRES_DB: ${POSTGRES_DB:-nexabank}
+  POSTGRES_USER: ${POSTGRES_USER:-nexabank}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+services:
+  db:
+    image: postgres:17-alpine
+    environment: *database
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  backend:
+    build: ./backend
+    environment:
+      <<: *database
+      DB_HOST: db
+      JWT_SECRET: ${JWT_SECRET:?Run scripts/Initialize-Dev.ps1}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      DEMO_CUSTOMER_PASSWORD: ${DEMO_CUSTOMER_PASSWORD:-}
+      DEMO_EMPLOYEE_PASSWORD: ${DEMO_EMPLOYEE_PASSWORD:-}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-}
+      SANDBOX_DIR: /tmp/nexabank-mail
+      WEB_ORIGIN: http://localhost:${WEB_PORT:-8080}
+    depends_on:
+      db:
+        condition: service_healthy
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    depends_on:
+      - backend
+volumes:
+  pgdata:

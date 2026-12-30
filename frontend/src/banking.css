@@ -1,0 +1,12 @@
+.banking { display:grid; gap:1rem; grid-template-columns:minmax(0,1fr); }
+.bank-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:1rem; align-items:start; }
+.banking section { min-width:0; background:white; padding:clamp(1rem,3vw,1.8rem); border:1px solid #dae3ed; border-radius:1rem; box-shadow:0 3px 8px #10294a06; }
+.banking section > * + *, .banking form > * + * { margin-top:.85rem; }
+.banking h2 { font-size:1.15rem; font-weight:700; }
+.banking small { display:block; color:#485f76; font-size:.9rem; }
+.banking label { display:block; font-weight:600; min-width:0; }
+.banking input,.banking select,.banking textarea { width:100%; display:block; border:1px solid #bdccda; border-radius:.6rem; padding:.75rem; margin-top:.4rem; font-weight:400; }
+.banking button { background:#007558; color:white; border-radius:.6rem; padding:.65rem 1rem; font-weight:600; cursor:pointer; margin-right:.5rem; text-transform:capitalize; justify-self:start; }
+.banking button:hover { background:#005c48; }
+.banking button:disabled { cursor:default; opacity:.55; }
+.banking progress { width:100%; accent-color:#007558; }
